@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Buat data uji sintetis bergaya Indonesia langsung di browser.">
+  <title>Data Uji ID — Generator data sintetis</title>
+  <style>
+    :root { color-scheme: light; --ink: #17211b; --muted: #65736b; --line: #dce5de; --paper: #fff; --wash: #f4f8f4; --green: #167447; --lime: #dff5aa; }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--wash); color: var(--ink); font: 16px/1.55 system-ui, -apple-system, Segoe UI, sans-serif; }
+    main { width: min(1100px, calc(100% - 32px)); margin: 40px auto 64px; }
+    header { margin-bottom: 24px; }
+    .eyebrow { color: var(--green); font-size: .78rem; font-weight: 750; letter-spacing: .12em; text-transform: uppercase; }
+    h1 { margin: 5px 0 6px; font-size: clamp(2rem, 6vw, 3.35rem); line-height: 1.1; letter-spacing: -.045em; }
+    header p { max-width: 720px; color: var(--muted); margin: 0; }
+    .layout { display: grid; grid-template-columns: minmax(280px, 370px) 1fr; gap: 18px; align-items: start; }
+    .card { background: var(--paper); border: 1px solid var(--line); border-radius: 18px; padding: 22px; box-shadow: 0 8px 30px #17211b08; }
+    h2 { margin: 0 0 14px; font-size: 1.05rem; }
+    label, legend { font-weight: 650; }
+    .control { display: grid; gap: 6px; margin-bottom: 15px; }
+    input[type=number], input[type=text], select { width: 100%; min-height: 42px; border: 1px solid var(--line); border-radius: 9px; padding: 8px 11px; color: var(--ink); background: #fff; font: inherit; }
+    fieldset { border: 0; padding: 0; margin: 8px 0 18px; }
+    legend { margin-bottom: 8px; }
+    .toolbar { display: flex; gap: 8px; margin-bottom: 10px; }
+    button { border: 0; border-radius: 9px; padding: 10px 14px; font: inherit; font-weight: 700; cursor: pointer; }
+    button:focus-visible, input:focus-visible, select:focus-visible { outline: 3px solid #87c8a6; outline-offset: 2px; }
+    .small { padding: 5px 9px; background: #eef5ef; color: var(--green); font-size: .82rem; }
+    #generate { width: 100%; background: var(--green); color: white; }
+    .fields { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 10px; max-height: 330px; overflow: auto; padding: 2px 2px 5px; }
+    .field { display: flex; align-items: start; gap: 7px; color: #39463e; font-size: .82rem; }
+    .field input { accent-color: var(--green); margin: 4px 0 0; }
+    .actions { display: flex; justify-content: space-between; gap: 8px; align-items: center; flex-wrap: wrap; margin-bottom: 12px; }
+    .actions .group { display: flex; gap: 8px; }
+    .secondary { background: #eef5ef; color: var(--green); }
+    #status { color: var(--muted); font-size: .88rem; }
+    pre { margin: 0; min-height: 310px; max-height: 600px; overflow: auto; padding: 16px; background: #111a15; color: #d8f3df; border-radius: 12px; font: 13px/1.55 ui-monospace, SFMono-Regular, Consolas, monospace; white-space: pre; }
+    .note { margin-top: 14px; padding: 12px 14px; background: #f2f8e7; border: 1px solid #e2edca; border-radius: 11px; color: #50603b; font-size: .83rem; }
+    footer { margin-top: 20px; color: var(--muted); font-size: .88rem; }
+    a { color: var(--green); }
+    @media (max-width: 760px) { main { margin-top: 24px; } .layout { grid-template-columns: 1fr; } .fields { max-height: 260px; } }
+  </style>
+</head>
+<body>
+<main>
+  <header>
+    <div class="eyebrow">Open source · gratis · tanpa login</div>
+    <h1>Data Uji ID</h1>
+    <p>Buat data sintetis bergaya Indonesia untuk demo, mockup, dan pengujian aplikasi. Semua proses berjalan lokal di browser Anda.</p>
+  </header>
+  <div class="layout">
+    <section class="card" aria-labelledby="form-title">
+      <h2 id="form-title">Atur data</h2>
+      <div class="control"><label for="count">Jumlah record (1–100)</label><input id="count" type="number" min="1" max="100" value="5"></div>
+      <div class="control"><label for="format">Format</label><select id="format"><option value="json">JSON</option><option value="csv">CSV</option></select></div>
+      <div class="control"><label for="seed">Seed (opsional)</label><input id="seed" type="number" placeholder="Kosongkan untuk acak"></div>
+      <fieldset><legend>Pilih kolom</legend>
+        <div class="toolbar"><button class="small" id="select-all" type="button">Pilih semua</button><button class="small" id="clear-all" type="button">Kosongkan</button></div>
+        <div class="fields" id="fields"></div>
+      </fieldset>
+      <button id="generate" type="button">Buat data</button>
+      <div class="note">Email, telepon, dan NIK adalah placeholder yang sengaja tidak valid. Alamat dan kode pos tidak diverifikasi. Jangan gunakan data untuk identifikasi atau transaksi nyata.</div>
+    </section>
+    <section class="card" aria-labelledby="result-title">
+      <h2 id="result-title">Hasil</h2>
+      <div class="actions"><span id="status" aria-live="polite">Pilih kolom, lalu buat data.</span><div class="group"><button id="copy" class="secondary" type="button">Salin</button><button id="download" class="secondary" type="button">Unduh</button></div></div>
+      <pre id="output" aria-label="Pratinjau data uji"></pre>
+    </section>
+  </div>
+  <footer>Sumber terbuka di <a href="https://github.com/aphriellart/data-uji-id">GitHub</a> · <a href="https://github.com/aphriellart/data-uji-id/issues/new/choose">Kirim masukan</a> · Lisensi MIT</footer>
+</main>
+<script>
+const groups = {
+  "Identitas & profil": ["id", "name", "gender", "birth_date", "age", "nik_sintetis", "occupation", "education", "dream"],
+  "Kontak & alamat": ["email", "phone", "street_address", "city", "province", "postal_code"],
+  "Keluarga": ["marital_status", "spouse_name", "children_count", "birth_order", "siblings_total_including_self", "father_name", "mother_name"],
+  "Akun & preferensi": ["username", "account_status", "registered_at", "email_verified", "preferred_language", "timezone", "preferred_contact_channel", "marketing_opt_in", "interests", "bio"],
+  "Pekerjaan & toko": ["company_name", "years_experience", "customer_segment", "favorite_category", "preferred_payment_method", "preferred_shipping_method"]
+};
+const fieldsEl = document.querySelector("#fields");
+for (const [group, fields] of Object.entries(groups)) {
+  const title = document.createElement("strong"); title.textContent = group; title.style.gridColumn = "1 / -1"; title.style.fontSize = ".78rem"; title.style.marginTop = "5px"; fieldsEl.append(title);
+  for (const field of fields) {
+    const label = document.createElement("label"); label.className = "field";
+    const checkbox = document.createElement("input"); checkbox.type = "checkbox"; checkbox.value = field; checkbox.checked = true;
+    const text = document.createElement("span"); text.textContent = field;
+    label.append(checkbox, text); fieldsEl.append(label);
+  }
+}
+const firstMale = ["Adi", "Agus", "Bima", "Dimas", "Fajar", "Indra", "Joko", "Made", "Raka", "Rizky", "Teguh", "Wahyu", "Yusuf"];
+const firstFemale = ["Aisyah", "Ayu", "Citra", "Dewi", "Fitri", "Gita", "Hana", "Intan", "Laras", "Nadia", "Putri", "Rani", "Sari", "Wulan", "Zahra"];
+const lastNames = ["Ananda", "Cahya", "Darmawan", "Firmansyah", "Hidayat", "Kusuma", "Maulana", "Nugraha", "Pratama", "Saputra", "Wijaya", "Permata"];
+const places = [["Aceh", ["Banda Aceh", "Lhokseumawe"]], ["Bali", ["Denpasar", "Singaraja"]], ["Banten", ["Serang", "Tangerang"]], ["Jawa Barat", ["Bandung", "Bogor", "Cirebon"]], ["Jawa Tengah", ["Semarang", "Surakarta", "Tegal"]], ["Jawa Timur", ["Surabaya", "Malang", "Kediri"]], ["Kalimantan Timur", ["Samarinda", "Balikpapan"]], ["Sulawesi Selatan", ["Makassar", "Parepare"]], ["Sumatera Barat", ["Padang", "Bukittinggi"]], ["Sumatera Utara", ["Medan", "Pematangsiantar"]]];
+const jobs = ["Guru", "Perawat", "Wiraswasta", "Desainer", "Petani", "Koki", "Programmer", "Mahasiswa", "Pustakawan", "Teknisi"];
+const educationLevels = ["SMA/SMK", "Diploma", "S1", "S2", "S3"];
+const dreams = ["Dokter", "Guru", "Pengusaha", "Insinyur", "Seniman", "Atlet", "Ilmuwan", "Membahagiakan keluarga"];
+const interests = ["memasak", "membaca", "teknologi", "berkebun", "musik", "olahraga", "fotografi", "wisata", "film"];
+const categories = ["buku", "elektronik", "pakaian", "makanan", "perlengkapan rumah", "olahraga"];
+const companies = ["PT Contoh Nusantara", "CV Karya Fiktif", "Studio Demo", "Toko Simulasi"];
+const streets = ["Melati", "Kenanga", "Anggrek", "Cendana", "Merpati", "Pahlawan", "Nusantara"];
+let random = Math.random;
+function setSeed(value) { let state = Number(value) >>> 0; if (!state) state = 0x6d2b79f5; random = () => { state = (state * 1664525 + 1013904223) >>> 0; return state / 4294967296; }; }
+function pick(list) { return list[Math.floor(random() * list.length)]; }
+function int(min, max) { return min + Math.floor(random() * (max - min + 1)); }
+function makeRecord(i) {
+  const today = new Date();
+  const age = int(18, 70);
+  const birthStart = new Date(today.getFullYear() - age - 1, today.getMonth(), today.getDate());
+  const birth = new Date(birthStart.getTime() + random() * 365 * 86400000);
+  const gender = pick(["perempuan", "laki-laki"]);
+  const names = gender === "perempuan" ? firstFemale : firstMale;
+  const name = `${pick(names)} ${pick(lastNames)}`;
+  const marital = pick(["belum menikah", "menikah", "cerai"]);
+  const job = pick(jobs);
+  const place = pick(places);
+  const status = pick(["active", "pending", "suspended"]);
+  const verified = status !== "pending" && pick([true, false]);
+  const adultDay = new Date(birth.getFullYear() + 18, birth.getMonth(), birth.getDate());
+  const registered = new Date(adultDay.getTime() + random() * Math.max(0, today - adultDay));
+  const educationLimit = age < 20 ? 1 : age < 22 ? 2 : age < 24 ? 3 : age < 28 ? 4 : 5;
+  const possibleEducation = educationLevels.slice(0, job === "Mahasiswa" ? Math.min(educationLimit, 3) : educationLimit);
+  const spouseNames = gender === "perempuan" ? firstMale : firstFemale;
+  const household = int(1, 8);
+  const sampledInterests = [...interests].sort(() => random() - 0.5).slice(0, 3).join("; ");
+  return {
+    id: i, name, email: `user${String(i).padStart(4, "0")}@example.invalid`, phone: `+62-TEST-${String(i).padStart(6, "0")}`,
+    nik_sintetis: `000000${String(i).padStart(10, "0")}`, gender, birth_date: birth.toISOString().slice(0, 10), age,
+    occupation: job, education: pick(possibleEducation), marital_status: marital,
+    spouse_name: marital === "menikah" ? `${pick(spouseNames)} ${pick(lastNames)}` : "",
+    children_count: marital === "belum menikah" ? 0 : int(0, 4), birth_order: int(1, household),
+    siblings_total_including_self: household, father_name: `${pick(firstMale)} ${pick(lastNames)}`,
+    mother_name: `${pick(firstFemale)} ${pick(lastNames)}`, dream: pick(dreams), username: `demo_user_${String(i).padStart(5, "0")}`,
+    account_status: status, registered_at: registered.toISOString().slice(0, 16), email_verified: verified,
+    preferred_language: "id-ID", timezone: "Asia/Jakarta", preferred_contact_channel: pick(["email", "phone", "chat"]),
+    marketing_opt_in: verified && pick([true, false]), company_name: job === "Mahasiswa" ? "" : pick(companies),
+    years_experience: job === "Mahasiswa" ? 0 : int(0, Math.max(0, age - 18)), interests: sampledInterests,
+    bio: `Profil demo sintetis untuk ${name}.`, customer_segment: pick(["new", "regular", "returning"]),
+    favorite_category: pick(categories), preferred_payment_method: pick(["transfer (simulasi)", "ewallet (simulasi)", "COD (simulasi)" ]),
+    preferred_shipping_method: pick(["reguler (simulasi)", "ekspres (simulasi)", "pickup (simulasi)" ]),
+    street_address: `Jl. ${pick(streets)} No. ${int(1, 99)} (fiktif)`, city: pick(place[1]), province: place[0], postal_code: String(int(10000, 99999))
+  };
+}
+function csvEscape(value) { const text = String(value ?? ""); return /[",\n\r]/.test(text) ? `"${text.replaceAll('"', '""')}"` : text; }
+function generate() {
+  const count = Number(document.querySelector("#count").value);
+  const selected = [...fieldsEl.querySelectorAll("input:checked")].map(box => box.value);
+  if (!Number.isInteger(count) || count < 1 || count > 100) return alert("Jumlah data harus 1 sampai 100.");
+  if (!selected.length) return alert("Pilih setidaknya satu kolom.");
+  const seed = document.querySelector("#seed").value;
+  if (seed !== "") setSeed(seed); else random = Math.random;
+  const records = Array.from({length: count}, (_, index) => makeRecord(index + 1)).map(row => Object.fromEntries(selected.map(field => [field, row[field]])));
+  const format = document.querySelector("#format").value;
+  let output;
+  if (format === "json") output = JSON.stringify(records, null, 2);
+  else output = [selected.map(csvEscape).join(","), ...records.map(row => selected.map(field => csvEscape(row[field])).join(","))].join("\n");
+  document.querySelector("#output").textContent = output;
+  document.querySelector("#status").textContent = `${count} record · ${selected.length} kolom · ${format.toUpperCase()}`;
+  document.querySelector("#copy").onclick = async () => { await navigator.clipboard.writeText(output); document.querySelector("#status").textContent = "Data sudah disalin."; };
+  document.querySelector("#download").onclick = () => { const blob = new Blob([output], {type: format === "json" ? "application/json" : "text/csv;charset=utf-8"}); const link = document.createElement("a"); const url = URL.createObjectURL(blob); link.href = url; link.download = `data-uji-id.${format}`; link.click(); setTimeout(() => URL.revokeObjectURL(url), 1000); };
+}
+document.querySelector("#select-all").onclick = () => fieldsEl.querySelectorAll("input").forEach(box => box.checked = true);
+document.querySelector("#clear-all").onclick = () => fieldsEl.querySelectorAll("input").forEach(box => box.checked = false);
+document.querySelector("#generate").onclick = generate;
+generate();
+</script>
+</body>
+</html>

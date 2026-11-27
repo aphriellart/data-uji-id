@@ -1,0 +1,32 @@
+name: Saran penggunaan atau data
+description: Ceritakan kebutuhan yang belum terpenuhi oleh Data Uji ID.
+title: "[Saran]: "
+labels: [enhancement, feedback]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Jangan sertakan data pribadi nyata, nomor identitas, atau informasi kontak siapa pun.
+  - type: textarea
+    id: use_case
+    attributes:
+      label: Untuk apa Anda memakai generator ini?
+      description: Ceritakan aplikasi, form, atau alur uji yang ingin Anda buat.
+      placeholder: Saya perlu data sintetis untuk menguji formulir checkout...
+    validations:
+      required: true
+  - type: textarea
+    id: missing_fields
+    attributes:
+      label: Data atau format apa yang masih kurang?
+      description: Sebutkan nama kolom, variasi, atau format ekspor yang dibutuhkan.
+      placeholder: Contoh: kolom status pelanggan dan format SQL INSERT.
+    validations:
+      required: true
+  - type: textarea
+    id: constraints
+    attributes:
+      label: Batasan atau contoh keluaran yang diharapkan
+      description: Gunakan contoh sintetis saja.
+    validations:
+      required: false
