@@ -1,7 +1,7 @@
 name: Saran penggunaan atau data
 description: Ceritakan kebutuhan yang belum terpenuhi oleh Data Uji ID.
 title: "[Saran]: "
-labels: [enhancement, feedback]
+labels: [enhancement]
 body:
   - type: markdown
     attributes:
